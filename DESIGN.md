@@ -1,0 +1,163 @@
+# Motion Vector Pro: Design
+
+> **Status: Decisions approved 2026-12-01** ([PLAN.md decision log](PLAN.md#decision-log), reasons in [docs/adr/](docs/adr/)). Thresholds and hypotheses in §4 are still to be calibrated on recorded Clips. Terms in **bold** are defined in [GLOSSARY.md](GLOSSARY.md).
+
+## 1. Goals and constraints
+
+| # | Constraint | Consequence |
+|---|---|---|
+| C1 | Android **and** iOS from one codebase | Cross-platform framework; a small native plugin per platform only for the **Pose Model** |
+| C2 | Real time, on the device | Pose inference on the phone's GPU/NPU; no server round trip; works offline |
+| C3 | Must recognise a real push-up, not just movement | Posture check (plank, full range of motion) before a **Rep** counts |
+| C4 | Stable across **Camera Positions** | A fixed **Position Matrix** with a pass bar, run on every change to counting |
+| C5 | Push-ups first, pull-ups later | Each **Exercise** is a separate definition behind one rep-counter interface |
+| C6 | Windows 11 laptop, Samsung S23+, no Mac, no iPhone | Android first, on the S23+. iOS stays buildable through a cloud simulator build, and device testing waits for an iPhone (ADR 0003) |
+| C7 | Camera work needs real hardware | Neither Expo Go nor the iOS simulator can run the camera plus a native Pose Model: test on physical phones via a development build |
+| C8 | Privacy | Video is processed in memory and discarded; only counts and session summaries are stored |
+| C9 | Platform floor | Android 9 (API 28) and iOS 15, set by the Pose Model |
+
+## 2. Architecture
+
+```
+┌──────────────────────── phone ────────────────────────┐
+│                                                        │
+│  Camera ─► Pose source ─► Pose Frames ─► Rep counter ──┼─► UI: live count, Phase, Form Faults
+│            (native        (33 Landmarks,  (pure logic,  │   Session summary
+│             plugin)        2D + 3D, vis.)  per Exercise)│
+│                                                        │
+└────────────────────────────────────────────────────────┘
+
+┌───────────── development machine / CI ─────────────┐
+│  Clips + Ground Truth ─► same Pose Model, offline ─► landmark fixtures ─► Rep counter ─► Position Matrix report
+└────────────────────────────────────────────────────┘
+```
+
+| Module | Interface (what callers know) | Hides |
+|---|---|---|
+| **Pose source** | start/stop; emits a stream of **Pose Frames**. Two adapters: live camera and clip replay | Camera setup, frame format conversion, model loading, GPU delegate, threading |
+| **Rep counter** | created for one **Exercise**; takes **Pose Frames** one at a time; reports **Rep** total, current **Phase**, **Form Faults**, tracking state | Smoothing, side selection, joint-angle maths, thresholds, state machine |
+| **Exercise definition** | push-up now, pull-up later; plugged into the rep counter | The signals and thresholds for one **Exercise** |
+| **Session store** | save and list **Session** summaries | Local storage |
+| **Evaluation harness** (dev only) | one command: **Clips** in, per-**Camera Position** report out | Offline landmark extraction, fixture cache, scoring |
+
+**The one test seam is the rep counter.** **Pose Frames** in, **Reps** out, no camera, no UI. Recorded fixtures from every **Camera Position** are replayed through it in milliseconds, in CI, with no phone attached. The live app and the evaluation harness feed the same rep counter, so a passing evaluation describes the shipped behaviour. A short device parity check (§5.4) confirms the offline and on-device **Pose Model** outputs agree.
+
+## 3. Proposed stack
+
+Sources, versions and the full comparison are in [docs/research/pose-estimation-stack.md](docs/research/pose-estimation-stack.md).
+
+| Layer | Choice (decision) | Why |
+|---|---|---|
+| **Pose Model** (D2) | MediaPipe Pose Landmarker, Full model; Lite on slow phones | The only option with the same 33 **Landmarks** on Android, iOS and Python. It also gives 3D world Landmarks and per-Landmark visibility, is Apache-2.0, and is actively released |
+| App framework (D1) | React Native with Expo, using a development build | One TypeScript codebase. From a Windows PC, the iOS app is built in the cloud once, and after that TypeScript changes reload live on the iPhone |
+| Camera | VisionCamera v5 frame output | A maintained, native-speed camera pipeline |
+| Pose source | A small Kotlin + Swift module of our own that wraps MediaPipe in LIVE_STREAM mode | No maintained VisionCamera v5 MediaPipe plugin exists. A small module we own removes that dependency risk, and may allow the GPU on Android (unverified upstream; the spike measures it) |
+| Rep counter, UI, storage | TypeScript, tested with Jest (the Expo default) | One language for the app, the rep counter and its tests |
+| Offline evaluation | Python `mediapipe` in VIDEO mode (frames decoded with OpenCV) writes landmark fixtures, which are scored by the TypeScript rep counter | Uses the same `.task` model files as the phones |
+| iOS builds (D3) | EAS Build (Expo's cloud build), simulator build for now | No Mac needed. A simulator build proves iOS still compiles without an Apple account. Device builds need an iPhone and a paid Apple Developer account later |
+| Platform floor | Android 9 (API 28), iOS 15 | MediaPipe minimums |
+
+Caveats that shape the design:
+
+- **Depth is "up to scale".** World Landmarks are not true metres. Joint angles do not depend on scale, so they are safe; distances and speeds in metres are not.
+- **Distance and head limits.** The model is not supported beyond 4 m, or when the head is out of frame. The Position Matrix (§5) stays inside 4 m, and setup (§6) checks the head is visible.
+- **Pinned versions and version skew.** MediaPipe 1.x is moving fast, and the iOS CocoaPods build trails SwiftPM and Python. Every MediaPipe version is pinned, and the device parity check (§5.4) catches differences between offline and on-device output.
+  - The spike (PLAN.md phase 2) must prove the iOS route builds on EAS. That route is CocoaPods `MediaPipeTasksVision` 1.0.1, while Python is at 1.2.3.
+
+Rejected alternatives and the reasons are in ADR 0001 (framework) and ADR 0002 (Pose Model).
+
+## 4. Push-up recognition
+
+### 4.1 Signals, computed per Pose Frame
+
+| Signal | From | Why |
+|---|---|---|
+| Elbow angle (shoulder, elbow, wrist) | 3D world **Landmarks** | Main range-of-motion signal. 3D keeps it roughly the same whatever the **Camera Position** (angles are unaffected by the "up to scale" depth); 2D angles shrink when the arm points at the camera |
+| Body-line angle (shoulder, hip, ankle) | 3D world **Landmarks** | Straight body = plank. Sagging or piked hips = **Form Fault** |
+| Body orientation vs gravity | Landmarks + phone accelerometer | A push-up body is near horizontal. The phone's gravity vector says which way is down at any phone tilt |
+| Shoulder drop | 2D **Landmarks**, normalised by a body length that does not shrink in that view | Backup depth signal for the front view, where elbow bend points at the camera |
+| Visibility | **Pose Model** per-**Landmark** score | Picks the better-seen side; pauses counting when tracking is poor |
+
+All signals pass through a low-latency smoothing filter (One Euro filter) before the state machine.
+
+### 4.2 State machine
+
+```
+            plank held ≥ 0.5 s, arms straight
+  NOT READY ─────────────────────────────────► TOP ◄─────────────────────┐
+      ▲                                         │ elbow < top − hysteresis │ elbow ≥ top threshold
+      │ plank lost / stood up / tracking lost   ▼                         │ → Rep counted
+      └───────────────────────────────── DESCENDING ──► BOTTOM ──► ASCENDING
+                                                │ back to TOP without BOTTOM
+                                                └──► partial: not counted, "go lower"
+```
+
+- A **Rep** counts on the return to TOP, only if BOTTOM was reached, the body line held, and the Rep took between 0.4 s and 8 s.
+- Starting thresholds (to be calibrated on recorded **Clips**, not guessed): TOP at elbow ≥ 155°, BOTTOM at elbow ≤ 95°, body line ≥ 150°.
+- Knee push-ups are out of scope for v1 (the body-line check uses the ankle).
+
+### 4.3 Hypotheses the evaluation must confirm
+
+- **H1:** 3D elbow angle plus body line alone meets the pass bar for side and oblique **Camera Positions**.
+- **H2:** the front **Camera Position** needs the shoulder-drop signal fused in to meet its pass bar.
+- **H3:** gravity from the accelerometer makes the plank check independent of phone tilt.
+
+If H2 fails, the app steers the user away from the front position during setup (§6) rather than counting unreliably.
+
+## 5. Camera-position evaluation
+
+This is how "stable across different camera angles" becomes a number.
+
+### 5.1 Position Matrix
+
+| Factor | Values |
+|---|---|
+| Direction | side (user's left), side (user's right), oblique 45°, front (camera at the head) |
+| Height | floor (0–20 cm), raised (70–100 cm, chair or table) |
+| Distance | near (body just fits, ~1.5–2 m), far (~3–3.5 m; the Pose Model is unsupported beyond 4 m) |
+
+4 × 2 × 2 = 16 **Camera Positions**. Secondary factors (lighting, clothing, phone portrait vs landscape) appear across some **Clips** but are not crossed with the full matrix.
+
+### 5.2 Clips and Ground Truth
+
+- Per **Camera Position**: at least 2 **Clips** of 8–15 push-ups at mixed speeds, including some deliberate partial reps.
+- **Negative Clips**: plank hold, getting down and standing up, walking past the phone, sitting. Ground Truth 0.
+- Shortcut: record each set with the S23+ and the laptop webcam at two different **Camera Positions** at the same time. One human count labels both.
+- A manifest lists every Clip with its Camera Position and Ground Truth. Clips stay out of git (large, personal video); the manifest and landmark fixtures are committed.
+
+### 5.3 Metrics and proposed pass bar
+
+| Metric | Side and oblique | Front |
+|---|---|---|
+| Clips with exactly the right count | ≥ 95 % | ≥ 85 %, or the setup screen steers the user away from front |
+| **Missed Reps** + **Phantom Reps**, as a share of all Reps | ≤ 2 % | ≤ 5 % |
+| **Phantom Reps** on **Negative Clips** | 0 | 0 |
+
+On the reference phone (Samsung S23+): Pose Model at ≥ 24 fps, and the count updates ≤ 200 ms after the user reaches TOP.
+
+### 5.4 How it runs
+
+1. **Offline (every change, in CI):** Clips → the same **Pose Model** in Python, VIDEO mode → landmark fixtures (committed, regenerated only when the Pose Model version changes) → rep counter → report per Camera Position. The build fails below the pass bar.
+2. **Device parity (per release):** replay a few Clips through the on-device pose source; the count must equal the offline count.
+3. **Live smoke test (per release):** do real push-ups at 3–4 Camera Positions.
+
+## 6. User experience
+
+Built for someone on the floor, 2–3 m from the phone, hands busy.
+
+| Screen | Purpose |
+|---|---|
+| Home | Pick an **Exercise** (push-up only in v1), start |
+| Setup | Camera preview with skeleton overlay and a checklist: whole body visible, Camera Position supported. Turns green when ready; counting arms itself when you hold a plank |
+| Live | Huge rep number readable from 3 m, **Phase** ring, short **Form Fault** cues ("go lower", "hips"), spoken count. Pauses when tracking is lost. Ends on tap or standing for 3 s |
+| Summary | Reps, time, partial reps rejected, Form Faults |
+
+Visual language: dark camera-first screens, one high-contrast accent colour, tabular numerals for the counter, everything also spoken so the screen is optional. Large tap targets; spoken feedback doubles as the accessible path.
+
+## 7. Adding an Exercise (pull-ups)
+
+A new **Exercise** is a new definition plus new **Clips**; the pose source, rep counter shell, UI and evaluation harness are reused. Pull-up sketch: TOP when the chin rises above the wrists and elbows are bent, BOTTOM when elbows are straight with wrists above the head; a separate Position Matrix (the bar limits where the phone can go).
+
+## 8. Out of scope for v1
+
+Workout history list, cloud processing, accounts and sync, multi-person tracking, knee push-ups, coaching beyond the basic Form Faults, wearables, Android TV / tablets as targets.

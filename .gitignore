@@ -1,0 +1,10 @@
+# Clips are personal video (ADR 0004): only the manifest and landmark fixtures are committed
+*.mp4
+*.mov
+*.webm
+
+node_modules/
+.expo/
+.venv/
+__pycache__/
+.claude/settings.local.json
