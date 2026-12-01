@@ -186,6 +186,14 @@ Stability across Camera Positions is proven with numbers. My own recorded **Clip
 ## Further Notes
 
 - **Phase 2 comes before tickets.** The phase 2 stack spike must reach 24 fps or more on the S23+, otherwise D1/D2 reopen. The thresholds above are starting values that phase 2 calibrates on recorded Clips.
+- **State machine validated (2026-12-02)** with the throwaway logic prototype (branch `prototype/push-up-state-machine`). You confirmed all 5 open points:
+  1. A Rep with sagging or piked hips is rejected ("hips").
+  2. A Rep longer than 8 s is rejected.
+  3. Losing tracking for more than 0.5 s mid-Rep drops that Rep, and the plank must be held again to resume.
+  4. Standing for 3 s ends the Session only after counting has started.
+  5. Resting on the knees pauses counting and never ends the Session.
+
+  The prototype's pure state-machine module is the reference for these behaviours and for the hand-built test sequences.
 - **Known limit of count-based scoring**: a Missed Rep and a Phantom Rep in the same Clip cancel out. Negative Clips measure Phantom Reps cleanly. If cancellation is suspected, Ground Truth can later gain per-Rep timestamps.
 - **The hypotheses** H1–H3 (DESIGN.md §4.3) are answered by the first full Position Matrix report. If H2 fails, the setup screen steers users away from the front Camera Position rather than counting unreliably.
 - **Version skew**: iOS CocoaPods MediaPipe trails Python. The spike must confirm the iOS simulator build, and the device parity check catches output differences on Android.

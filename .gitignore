@@ -8,3 +8,9 @@ node_modules/
 .venv/
 __pycache__/
 .claude/settings.local.json
+
+# Clips folder and other video formats (belt and braces)
+evaluation/clips/
+*.mkv
+*.avi
+*.3gp
