@@ -1,6 +1,6 @@
 # Issue tracker: Local Markdown
 
-Issues and specs for this repo live as markdown files in `.scratch/`. There is no git remote yet; switch to GitHub Issues by re-running `/setup-matt-pocock-skills` once one exists.
+Issues and specs for this repo live as markdown files in `.scratch/` (decision D9), even though the repo now has a GitHub remote. To switch to GitHub Issues, re-run `/setup-matt-pocock-skills`.
 
 ## Conventions
 

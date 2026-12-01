@@ -1,6 +1,6 @@
 # Motion Vector Pro: Implementation plan
 
-> **Status: Phase 0 done (decisions approved 2026-12-01). Next: phase 1, `/to-spec`.** No app code is written until the spec and the tickets are approved (see [AGENTS.md](AGENTS.md#approval-gate)). Terms in **bold** are defined in [GLOSSARY.md](GLOSSARY.md); architecture is in [DESIGN.md](DESIGN.md); the reasons behind the big decisions are in [docs/adr/](docs/adr/).
+> **Status: Phase 0 done (decisions approved 2026-12-01). Phase 1 done (spec approved 2026-12-01, `.scratch/push-up-counter/spec.md`). Next: phase 2, record Clips and run the spikes.** No app code is written until the spec and the tickets are approved (see [AGENTS.md](AGENTS.md#approval-gate)). Terms in **bold** are defined in [GLOSSARY.md](GLOSSARY.md); architecture is in [DESIGN.md](DESIGN.md); the reasons behind the big decisions are in [docs/adr/](docs/adr/).
 
 ## Phases
 
@@ -9,7 +9,7 @@ Spec-driven: each phase ends at a gate you approve, and its output is the input 
 | Phase | What happens | Driven by | Gate: you approve |
 |---|---|---|---|
 | 0. Decide ✅ | Settle the decision log below; hard-to-reverse decisions become ADRs | `/grill-with-docs` | Every decision Approved |
-| 1. Specify | Problem, user stories, implementation and testing decisions for push-up counting | `/to-spec` → `.scratch/push-up-counter/spec.md` | The spec and its test seams |
+| 1. Specify ✅ | Problem, user stories, implementation and testing decisions for push-up counting | `/to-spec` → `.scratch/push-up-counter/spec.md` | The spec and its test seams |
 | 2. Collect and prototype | Record the **Position Matrix** **Clips** with Ground Truth on your S23+ and laptop webcam, in batches (no code). Throwaway stack spike: live pose overlay on the S23+, with fps measured. Throwaway state-machine prototype to sanity-check **Phases** and partial-rep handling | you + `prototype` | Clips recorded; spike ≥ 24 fps (otherwise D1/D2 reopen); the state machine feels right |
 | 3. Slice | Break the spec into tracer-bullet tickets with blocking edges | `/to-tickets` → `.scratch/push-up-counter/issues/` | The ticket breakdown |
 | 4. Build | Each ticket test-first on an integration branch | `/implement-spec` + `tdd` | Every ticket done, CI green |
@@ -48,7 +48,7 @@ All decided 2026-12-01 by you. ADR links hold the reasoning for the hard-to-reve
 | D5 | v1 scope | Push-up counting with posture check and partial-rep rejection, plus Form Fault cues, spoken count and Session summary. No history list | Approved |
 | D6 | Who records the Clips | You, with the S23+ and laptop webcam; public datasets only as an extra check. [ADR 0004](docs/adr/0004-own-clips-offline-position-matrix.md) | Approved |
 | D7 | Agent rules file name | `AGENTS.md` (loaded automatically by most agent tools); `CLAUDE.md` imports it | Approved |
-| D8 | Version control | Local git repository now, branch `main`; no remote yet; nothing committed until you ask | Approved |
+| D8 | Version control | Git, branch `main`, remote `VictorCodexKing/Motion-Vector-Pro` on GitHub; commits only as you, nothing committed or pushed until you ask | Approved |
 | D9 | Issue tracker | Local markdown in `.scratch/` | Approved |
 | D10 | Spec-driven development framework | The installed mattpocock chain: grill → spec → tickets → test-first build | Approved |
 
