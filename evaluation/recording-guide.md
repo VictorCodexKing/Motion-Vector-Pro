@@ -45,7 +45,7 @@ The getting down and standing up are deliberate: the counter must not count them
 
 | Factor | Values |
 |---|---|
-| Direction | `side-left`: the camera is on your left side and sees your left arm. `side-right`: the mirror image. `oblique`: 45° between side and head (note which side in `notes`). `front`: the camera faces you at your head |
+| Direction | `side-left`: the camera is on your left side and sees your left arm. `side-right`: the mirror image. `oblique`: 45° between side and head (note which side in `notes`). `front`: the camera faces you at your head. Extra Clips only: `rear-oblique`, 45° between side and feet |
 | Height | `floor`: camera 0–20 cm off the floor. `raised`: 70–100 cm, on a chair or table |
 | Distance | `near`: about 1.5–2 m, your whole body just fits. `far`: about 3–3.5 m, never beyond 4 m. Measure from the camera to the middle of your body |
 
@@ -66,7 +66,12 @@ Keep your **whole body and head** in frame for the whole set. The camera must no
    - `clothing`: for example tight, loose or dark
    - `speed`: slow, normal, fast or mixed
    - `notes`
+   - `person`: `P1` (you), `P2` (the second person), and so on
 
-   A row with an empty `ground_truth` means that Clip isn't recorded yet.
+   A row with an empty `ground_truth` means that Clip isn't recorded yet, or isn't counted yet.
+
+**Extra Clips** (`X01`, `X02`, …) are single-camera recordings outside the Position Matrix, such as bad-form sets or extra angles. They are kept as additional checks and are not part of the pass bar.
+
+Never edit a Clip: no flipping, trimming, cropping or filters. Copy it straight off the device.
 
 Vary the lighting and clothing across sets; one set does not need every variation.
