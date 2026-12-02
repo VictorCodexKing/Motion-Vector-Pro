@@ -1,6 +1,6 @@
 # Motion Vector Pro: Implementation plan
 
-> **Status: Phase 0 done (decisions approved 2026-12-01). Phase 1 done (spec approved 2026-12-01, `.scratch/push-up-counter/spec.md`). Next: phase 2, record Clips and run the spikes.** No app code is written until the spec and the tickets are approved (see [AGENTS.md](AGENTS.md#approval-gate)). Terms in **bold** are defined in [GLOSSARY.md](GLOSSARY.md); architecture is in [DESIGN.md](DESIGN.md); the reasons behind the big decisions are in [docs/adr/](docs/adr/).
+> **Status: Phase 0 done (decisions approved 2026-12-01). Phase 1 done (spec approved 2026-12-01, `.scratch/push-up-counter/spec.md`). Phase 2 in progress: the state machine is validated, and the Android stack spike passed (30.9 pose/s on the S23+, [DESIGN.md §3.1](DESIGN.md#31-stack-spike-results-2026-12-02-android)). Next: record the Clips, and prove the iOS build route.** No app code is written until the spec and the tickets are approved (see [AGENTS.md](AGENTS.md#approval-gate)). Terms in **bold** are defined in [GLOSSARY.md](GLOSSARY.md); architecture is in [DESIGN.md](DESIGN.md); the reasons behind the big decisions are in [docs/adr/](docs/adr/).
 
 ## Phases
 
@@ -10,7 +10,7 @@ Spec-driven: each phase ends at a gate you approve, and its output is the input 
 |---|---|---|---|
 | 0. Decide ✅ | Settle the decision log below; hard-to-reverse decisions become ADRs | `/grill-with-docs` | Every decision Approved |
 | 1. Specify ✅ | Problem, user stories, implementation and testing decisions for push-up counting | `/to-spec` → `.scratch/push-up-counter/spec.md` | The spec and its test seams |
-| 2. Collect and prototype | Record the **Position Matrix** **Clips** with Ground Truth on your S23+ and laptop webcam, in batches (no code). Throwaway stack spike: live pose overlay on the S23+, with fps measured. Throwaway state-machine prototype to sanity-check **Phases** and partial-rep handling | you + `prototype` | Clips recorded; spike ≥ 24 fps (otherwise D1/D2 reopen); the state machine feels right |
+| 2. Collect and prototype | Record the **Position Matrix** **Clips** with Ground Truth on your S23+ and laptop webcam, in batches (no code). Throwaway stack spike: live pose overlay on the S23+, with fps measured. Throwaway state-machine prototype to sanity-check **Phases** and partial-rep handling | you + `prototype` | Clips recorded; spike ≥ 24 fps (otherwise D1/D2 reopen) ✅ 30.9 on Android; the state machine feels right ✅ |
 | 3. Slice | Break the spec into tracer-bullet tickets with blocking edges | `/to-tickets` → `.scratch/push-up-counter/issues/` | The ticket breakdown |
 | 4. Build | Each ticket test-first on an integration branch | `/implement-spec` + `tdd` | Every ticket done, CI green |
 | 5. Verify and release | Position Matrix pass bar, device parity, live smoke test; Android internal-testing release | evaluation harness | Pass bar met on your S23+ |

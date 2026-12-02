@@ -8,7 +8,7 @@ A mobile app for Android and iOS that watches you exercise through the phone cam
 
 ## Status
 
-**Planning.** Decisions approved on 2026-12-01 ([PLAN.md](PLAN.md#decision-log)): React Native + Expo, MediaPipe Pose, Android first on a Samsung S23+ with iOS kept buildable. The push-up spec is approved (`.scratch/push-up-counter/spec.md`); next is phase 2, recording Clips and the spikes. No app code exists yet.
+**Planning.** Decisions approved on 2026-12-01 ([PLAN.md](PLAN.md#decision-log)): React Native + Expo, MediaPipe Pose, Android first on a Samsung S23+ with iOS kept buildable. The push-up spec is approved (`.scratch/push-up-counter/spec.md`); phase 2 is under way: the Android stack spike passed at 30.9 pose results per second on the S23+, and Clip recording is next. No app code exists yet.
 
 ## How it works
 

@@ -51,7 +51,7 @@ Sources, versions and the full comparison are in [docs/research/pose-estimation-
 | **Pose Model** (D2) | MediaPipe Pose Landmarker, Full model; Lite on slow phones | The only option with the same 33 **Landmarks** on Android, iOS and Python. It also gives 3D world Landmarks and per-Landmark visibility, is Apache-2.0, and is actively released |
 | App framework (D1) | React Native with Expo, using a development build | One TypeScript codebase. From a Windows PC, the iOS app is built in the cloud once, and after that TypeScript changes reload live on the iPhone |
 | Camera | VisionCamera v5 frame output | A maintained, native-speed camera pipeline |
-| Pose source | A small Kotlin + Swift module of our own that wraps MediaPipe in LIVE_STREAM mode | No maintained VisionCamera v5 MediaPipe plugin exists. A small module we own removes that dependency risk, and may allow the GPU on Android (unverified upstream; the spike measures it) |
+| Pose source | A small Kotlin + Swift module of our own that wraps MediaPipe in LIVE_STREAM mode | No maintained VisionCamera v5 MediaPipe plugin exists. A small module we own removes that dependency risk and lets Android use the GPU (measured in the spike, §3.1) |
 | Rep counter, UI, storage | TypeScript, tested with Jest (the Expo default) | One language for the app, the rep counter and its tests |
 | Offline evaluation | Python `mediapipe` in VIDEO mode (frames decoded with OpenCV) writes landmark fixtures, which are scored by the TypeScript rep counter | Uses the same `.task` model files as the phones |
 | iOS builds (D3) | EAS Build (Expo's cloud build), simulator build for now | No Mac needed. A simulator build proves iOS still compiles without an Apple account. Device builds need an iPhone and a paid Apple Developer account later |
@@ -65,6 +65,24 @@ Caveats that shape the design:
   - The spike (PLAN.md phase 2) must prove the iOS route builds on EAS. That route is CocoaPods `MediaPipeTasksVision` 1.0.1, while Python is at 1.2.3.
 
 Rejected alternatives and the reasons are in ADR 0001 (framework) and ADR 0002 (Pose Model).
+
+### 3.1 Stack spike results (2026-12-02, Android)
+
+A throwaway Expo development build on the S23+: VisionCamera 5.2.5 frame output, front camera at 640×480, feeding a small Kotlin Nitro module that wraps MediaPipe Tasks Vision 1.2.3. The module ran synchronously in VIDEO mode on the frame thread. The spike code was not kept.
+
+| Measure | Result | Bar (§5.3) |
+|---|---|---|
+| Pose results per second, Full model, GPU | 30.9 (capped by the camera's 30 fps) | ≥ 24 ✅ |
+| Lite model, and the CPU delegate | Also fast enough (no exact figures recorded) | fallback ✅ |
+| Frame conversion / inference | 1.2 ms / 18.3 ms per frame | n/a |
+| Frame age when the result is ready | 117 ms | count ≤ 200 ms after TOP ✅ |
+| Person found / mean visibility, standing at 1.5–2 m | 100% / 0.99 | n/a |
+
+**D1 and D2 hold.** Findings the real **Pose source** must handle:
+
+- **Landmarks come back in the camera sensor's raw orientation.** This is true even when the frame rotation is passed to MediaPipe (`ImageProcessingOptions.setRotationDegrees`), for both 2D and 3D world **Landmarks**. The Pose source rotates them upright by the frame rotation before emitting **Pose Frames**, which matches the offline pipeline that runs on upright video. At 270°, 2D (x, y) → (y, 1 − x), and world (x, y) → (y, −x) with z unchanged. Drawing over the front-camera preview then mirrors x.
+- **Orientation source.** VisionCamera's frame orientation follows the phone's physical tilt by default, but the screen only turns when auto-rotate is on. With auto-rotate off and the phone on its side, the two disagree. The spike set `orientationSource="interface"`, so frames follow the screen and the overlay always lines up. For counting, "down" must come from gravity (H3). The real app either locks its screen orientation, or uses the accelerometer to rotate **Pose Frames** to gravity-upright. This is decided in the tickets.
+- **Not proven yet:** the iOS route (the Swift module and the EAS iOS simulator build), and LIVE_STREAM mode. The spike used synchronous VIDEO mode, which was already fast enough.
 
 ## 4. Push-up recognition
 
