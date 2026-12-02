@@ -1,6 +1,6 @@
 # Motion Vector Pro: Implementation plan
 
-> **Status: Phase 0 done (decisions approved 2026-12-01). Phase 1 done (spec approved 2026-12-01, `.scratch/push-up-counter/spec.md`). Phase 2 in progress: the state machine is validated, and the Android stack spike passed (30.9 pose/s on the S23+, [DESIGN.md §3.1](DESIGN.md#31-stack-spike-results-2026-12-02-android)). Next: record the Clips, and prove the iOS build route.** No app code is written until the spec and the tickets are approved (see [AGENTS.md](AGENTS.md#approval-gate)). Terms in **bold** are defined in [GLOSSARY.md](GLOSSARY.md); architecture is in [DESIGN.md](DESIGN.md); the reasons behind the big decisions are in [docs/adr/](docs/adr/).
+> **Status: Phase 0 done (decisions approved 2026-12-01). Phase 1 done (spec approved 2026-12-01, `.scratch/push-up-counter/spec.md`). Phase 2 in progress: the state machine is validated, and the Android stack spike passed (30.9 pose/s on the S23+, [DESIGN.md §3.1](DESIGN.md#31-stack-spike-results-2026-12-02-android)), and the iOS simulator build compiles with MediaPipe 1.2.3 ([§3.2](DESIGN.md#32-ios-build-spike-results-2026-12-03-eas-simulator-builds)). Next: record the Clips.** No app code is written until the spec and the tickets are approved (see [AGENTS.md](AGENTS.md#approval-gate)). Terms in **bold** are defined in [GLOSSARY.md](GLOSSARY.md); architecture is in [DESIGN.md](DESIGN.md); the reasons behind the big decisions are in [docs/adr/](docs/adr/).
 
 ## Phases
 
@@ -61,6 +61,6 @@ All decided 2026-12-01 by you. ADR links hold the reasoning for the hard-to-reve
 | iOS untested on real hardware | Simulator build in CI keeps it compiling; on-device iOS is its own later phase with a parity check |
 | Far-side arm hidden in side view | Side selection by **Landmark** visibility |
 | Community camera / pose plugins go unmaintained | Keep the native pose plugin small and owned by us |
-| MediaPipe 1.x churn; iOS (CocoaPods) and Python versions drift apart | Pin every version; device parity check on replayed Clips before each release |
+| MediaPipe 1.x churn; iOS needs SwiftPM with dynamic frameworks to stay on the same version as Android and Python (CocoaPods stops at 1.0.1) | Pin every version, iOS by commit; device parity check on replayed Clips before each release |
 | Thresholds tuned to one person | Phase 2 Clips include varied speed, clothing and lighting; more people later |
 | Recording 16 positions with one phone takes time | Laptop webcam as a second simultaneous camera; record in batches alongside phase 1 |

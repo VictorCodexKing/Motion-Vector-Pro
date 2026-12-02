@@ -61,8 +61,8 @@ Caveats that shape the design:
 
 - **Depth is "up to scale".** World Landmarks are not true metres. Joint angles do not depend on scale, so they are safe; distances and speeds in metres are not.
 - **Distance and head limits.** The model is not supported beyond 4 m, or when the head is out of frame. The Position Matrix (§5) stays inside 4 m, and setup (§6) checks the head is visible.
-- **Pinned versions and version skew.** MediaPipe 1.x is moving fast, and the iOS CocoaPods build trails SwiftPM and Python. Every MediaPipe version is pinned, and the device parity check (§5.4) catches differences between offline and on-device output.
-  - The spike (PLAN.md phase 2) must prove the iOS route builds on EAS. That route is CocoaPods `MediaPipeTasksVision` 1.0.1, while Python is at 1.2.3.
+- **Pinned versions and version skew.** MediaPipe 1.x is moving fast. Every MediaPipe version is pinned, and the device parity check (§5.4) catches differences between offline and on-device output.
+  - iOS uses SwiftPM `MediaPipeTasksVision` 1.2.3, the same version as Android and Python. The CocoaPods pod is deprecated upstream and stops at 1.0.1 (§3.2).
 
 Rejected alternatives and the reasons are in ADR 0001 (framework) and ADR 0002 (Pose Model).
 
@@ -82,7 +82,27 @@ A throwaway Expo development build on the S23+: VisionCamera 5.2.5 frame output,
 
 - **Landmarks come back in the camera sensor's raw orientation.** This is true even when the frame rotation is passed to MediaPipe (`ImageProcessingOptions.setRotationDegrees`), for both 2D and 3D world **Landmarks**. The Pose source rotates them upright by the frame rotation before emitting **Pose Frames**, which matches the offline pipeline that runs on upright video. At 270°, 2D (x, y) → (y, 1 − x), and world (x, y) → (y, −x) with z unchanged. Drawing over the front-camera preview then mirrors x.
 - **Orientation source.** VisionCamera's frame orientation follows the phone's physical tilt by default, but the screen only turns when auto-rotate is on. With auto-rotate off and the phone on its side, the two disagree. The spike set `orientationSource="interface"`, so frames follow the screen and the overlay always lines up. For counting, "down" must come from gravity (H3). The real app either locks its screen orientation, or uses the accelerometer to rotate **Pose Frames** to gravity-upright. This is decided in the tickets.
-- **Not proven yet:** the iOS route (the Swift module and the EAS iOS simulator build), and LIVE_STREAM mode. The spike used synchronous VIDEO mode, which was already fast enough.
+- **Not proven yet:** LIVE_STREAM mode. The spike used synchronous VIDEO mode, which was already fast enough.
+
+### 3.2 iOS build spike results (2026-12-03, EAS simulator builds)
+
+The same Nitro module with a Swift implementation, built with an EAS iOS simulator build (no Mac, no Apple account). It only proves that iOS compiles and links. The simulator has no camera, so pose results, speed and Landmark orientation on iOS are still untested.
+
+| Route | Result |
+|---|---|
+| CocoaPods `MediaPipeTasksVision` 1.0.1 (deprecated; it ships the 1.0.0 binaries) | Builds ✅ |
+| SwiftPM 1.2.3 with static pods (the Expo default) | Compiles, but the link fails: the package is never linked into the app (undefined `MPPImage`, `MPPPoseLandmarker`) ❌ |
+| SwiftPM 1.2.3 with dynamic frameworks | Builds ✅ **Chosen**: same MediaPipe version as Android and Python |
+
+What the chosen route needs:
+
+- **SwiftPM through React Native's `spm_dependency`** in the module's podspec, pinned to the v1.2.3 commit (`1b9800ed7baddd397b888eaaaf0c841fe0358241`). It can't use a version range, because the package declares `unsafeFlags` (`-all_load`).
+- **Dynamic frameworks** for the iOS app (`USE_FRAMEWORKS=dynamic`).
+- **No x86_64 simulators.** The 1.2.3 simulator binaries are arm64 only, so simulator builds exclude x86_64 on the app and on the module. Devices are unaffected.
+- **Merge podspec settings, never assign them.** Nitro's `add_nitrogen_files` already sets the module's C++ interop build settings.
+- **MediaPipe's CPU/GPU enum doesn't compile by Swift case name.** Its raw values changed in 1.2.3 (`Default` = 0, CPU = 1, GPU = 2; 1.0.x had CPU = 0, GPU = 1).
+
+Still to check on a real iPhone (the "iOS on device" phase): pose results and speed, whether Landmarks also come back in the sensor's raw orientation as on Android, and whether dynamic frameworks behave on a device build.
 
 ## 4. Push-up recognition
 
