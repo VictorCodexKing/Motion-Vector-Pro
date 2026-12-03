@@ -8,7 +8,7 @@ App code starts only after the human has approved, in order:
 
 1. the decisions in `PLAN.md` § Decision log (approved 2026-12-01; the hard-to-reverse ones are ADRs in `docs/adr/`)
 2. the spec at `.scratch/push-up-counter/spec.md`
-3. the ticket breakdown in `.scratch/push-up-counter/issues/`
+3. the ticket breakdown in `.scratch/push-up-counter/issues/` (approved 2026-12-03)
 
 Before that, work is limited to docs, research notes and throwaway prototypes (`prototype` skill).
 

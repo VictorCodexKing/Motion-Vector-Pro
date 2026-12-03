@@ -154,7 +154,7 @@ This is how "stable across different camera angles" becomes a number.
 | Height | floor (0–20 cm), raised (70–100 cm, chair or table) |
 | Distance | near (body just fits, ~1.5–2 m), far (~3–3.5 m; the Pose Model is unsupported beyond 4 m) |
 
-4 × 2 × 2 = 16 **Camera Positions**. Secondary factors (lighting, clothing, phone portrait vs landscape) appear across some **Clips** but are not crossed with the full matrix.
+4 × 2 × 2 = 16 **Camera Positions**. v1 is judged on the 12 side and front ones; the 4 oblique ones come after v1 (PLAN.md D4). Secondary factors (lighting, clothing, phone portrait vs landscape) appear across some **Clips** but are not crossed with the full matrix.
 
 ### 5.2 Clips and Ground Truth
 
@@ -190,7 +190,7 @@ Built for someone on the floor, 2–3 m from the phone, hands busy.
 | Live | Huge rep number readable from 3 m, **Phase** ring, short **Form Fault** cues ("go lower", "hips"), spoken count. Pauses when tracking is lost. Ends on tap or standing for 3 s |
 | Summary | Reps, time, partial reps rejected, Form Faults |
 
-Visual language: dark camera-first screens, one high-contrast accent colour, tabular numerals for the counter, everything also spoken so the screen is optional. Large tap targets; spoken feedback doubles as the accessible path.
+Visual language: dark camera-first screens, one high-contrast accent colour (orange), tabular numerals for the counter, everything also spoken so the screen is optional. The skeleton is a simplified stick figure: white joint dots joined by thick orange lines (shoulders, arms, torso sides, hips, legs, and a short head line). Landmarks that aren't visible enough are left out; ticket 03 has the exact connections. Large tap targets; spoken feedback doubles as the accessible path.
 
 ## 7. Adding an Exercise (pull-ups)
 

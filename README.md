@@ -4,11 +4,11 @@ A mobile app for Android and iOS that watches you exercise through the phone cam
 
 - **First exercise:** push-ups. The app checks that you are really doing a push-up (plank position, full range of motion) before it counts a rep.
 - **Next:** pull-ups and other exercises, added one at a time.
-- **Built to be robust:** counting is tested against a fixed set of camera positions (side, 45°, front; phone on the floor or raised; near or far).
+- **Built to be robust:** counting is tested against a fixed set of camera positions (side and front first, 45° after v1; phone on the floor or raised; near or far).
 
 ## Status
 
-**Planning.** Decisions approved on 2026-12-01 ([PLAN.md](PLAN.md#decision-log)): React Native + Expo, MediaPipe Pose, Android first on a Samsung S23+ with iOS kept buildable. The push-up spec is approved (`.scratch/push-up-counter/spec.md`); phase 2 is under way: the Android stack spike passed at 30.9 pose results per second on the S23+, and Clip recording is next. No app code exists yet.
+**Planning.** Decisions approved on 2026-12-01 ([PLAN.md](PLAN.md#decision-log)): React Native + Expo, MediaPipe Pose, Android first on a Samsung S23+ with iOS kept buildable. The push-up spec is approved (`.scratch/push-up-counter/spec.md`); the Android and iOS stack spikes passed, and the 11 build tickets are approved (`.scratch/push-up-counter/issues/`). Building starts with ticket 01. No app code exists yet.
 
 ## How it works
 

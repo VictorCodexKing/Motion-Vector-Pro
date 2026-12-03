@@ -196,4 +196,5 @@ Stability across Camera Positions is proven with numbers. My own recorded **Clip
   The prototype's pure state-machine module is the reference for these behaviours and for the hand-built test sequences.
 - **Known limit of count-based scoring**: a Missed Rep and a Phantom Rep in the same Clip cancel out. Negative Clips measure Phantom Reps cleanly. If cancellation is suspected, Ground Truth can later gain per-Rep timestamps.
 - **The hypotheses** H1–H3 (DESIGN.md §4.3) are answered by the first full Position Matrix report. If H2 fails, the setup screen steers users away from the front Camera Position rather than counting unreliably.
-- **Version skew**: iOS CocoaPods MediaPipe trails Python. The spike must confirm the iOS simulator build, and the device parity check catches output differences on Android.
+- **Version skew**: resolved by the phase 2 spike. iOS uses SwiftPM MediaPipe 1.2.3 with dynamic frameworks, the same version as Android and Python (DESIGN.md §3.2). The device parity check still catches output differences.
+- **Scope narrowed (2026-12-03)**: v1 is judged on the 12 side and front Camera Positions. The oblique (45°) positions in stories 8 and 26, and the "all 16" release check, move to after v1 (PLAN.md D4). Tickets: `issues/01`–`11`.
