@@ -1,0 +1,13 @@
+{
+  "name": "mvp-pose",
+  "version": "0.0.1",
+  "private": true,
+  "description": "MediaPipe Pose Landmarker as a Nitro module (stub until ticket 03).",
+  "main": "src/index",
+  "react-native": "src/index",
+  "source": "src/index",
+  "peerDependencies": {
+    "react-native": "*",
+    "react-native-nitro-modules": "*"
+  }
+}

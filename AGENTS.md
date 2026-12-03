@@ -30,7 +30,11 @@ Where each fact lives: `README.md` for humans, `DESIGN.md` for architecture and 
 - Every change to counting logic re-runs the Position Matrix evaluation and reports results per **Camera Position**, including **Phantom Reps** on **Negative Clips**.
 - Video stays on the device. Clips leave it only when the human exports them for evaluation.
 - Android first: the reference device is the human's Samsung S23+. Every change still compiles for iOS (EAS simulator build); iOS is not device-tested yet (ADR 0003).
-- Build and test commands: added here by ticket 01 (walking skeleton).
+- Build and test commands:
+  - Checks: `npm run typecheck`, `npm run lint`, `npm test`.
+  - Android dev build: `npx.cmd eas-cli build --profile development --platform android`.
+  - iOS simulator build: `npx.cmd eas-cli build --profile development-simulator --platform ios`.
+  - Dev server: `npx.cmd expo start --dev-client`.
 
 ## Agent skills
 

@@ -8,7 +8,7 @@ A mobile app for Android and iOS that watches you exercise through the phone cam
 
 ## Status
 
-**Planning.** Decisions approved on 2026-12-01 ([PLAN.md](PLAN.md#decision-log)): React Native + Expo, MediaPipe Pose, Android first on a Samsung S23+ with iOS kept buildable. The push-up spec is approved (`.scratch/push-up-counter/spec.md`); the Android and iOS stack spikes passed, and the 11 build tickets are approved (`.scratch/push-up-counter/issues/`). Building starts with ticket 01. No app code exists yet.
+**Building.** Decisions approved on 2026-12-01 ([PLAN.md](PLAN.md#decision-log)): React Native + Expo, MediaPipe Pose, Android first on a Samsung S23+ with iOS kept buildable. The push-up spec is approved (`.scratch/push-up-counter/spec.md`); the Android and iOS stack spikes passed, and the 11 build tickets are approved (`.scratch/push-up-counter/issues/`). Ticket 01 (walking skeleton) is done: the app installs on the S23+ and opens on the camera preview. Next: tickets 02 and 03.
 
 ## How it works
 
@@ -44,4 +44,4 @@ The slash commands come from [mattpocock/skills](https://github.com/mattpocock/s
 
 ## Getting started
 
-Build and run instructions will be added here once the tech stack is approved.
+The app is an Expo development build, built in the cloud with EAS (no Android Studio). The commands are in [AGENTS.md](AGENTS.md#rules): checks, Android and iOS builds, and the dev server.

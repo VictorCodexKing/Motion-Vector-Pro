@@ -1,0 +1,30 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "cxxNamespace": [
+    "mvppose"
+  ],
+  "ios": {
+    "iosModuleName": "MvpPose"
+  },
+  "android": {
+    "androidNamespace": [
+      "mvppose"
+    ],
+    "androidCxxLibName": "MvpPose"
+  },
+  "autolinking": {
+    "MvpPose": {
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridMvpPose"
+      },
+      "ios": {
+        "language": "swift",
+        "implementationClassName": "HybridMvpPose"
+      }
+    }
+  },
+  "ignorePaths": [
+    "**/node_modules"
+  ]
+}
