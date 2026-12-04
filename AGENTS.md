@@ -32,6 +32,8 @@ Where each fact lives: `README.md` for humans, `DESIGN.md` for architecture and 
 - Android first: the reference device is the human's Samsung S23+. Every change still compiles for iOS (EAS simulator build); iOS is not device-tested yet (ADR 0003).
 - Build and test commands:
   - Checks: `npm run typecheck`, `npm run lint`, `npm test`.
+  - Position Matrix evaluation: `npm run evaluate` scores the committed fixtures and writes `evaluation/report/` (gitignored); it exits 1 below the pass bar, 2 on a refused fixture.
+  - New Clips to fixtures: `npm run extract [-- --clips <dir>]`. One-time setup: `py -3.13 -m venv .venv` and `.venv\Scripts\python.exe -m pip install -r evaluation/requirements.txt`.
   - Android dev build: `npx.cmd eas-cli build --profile development --platform android`.
   - iOS simulator build: `npx.cmd eas-cli build --profile development-simulator --platform ios`.
   - Dev server: `npx.cmd expo start --dev-client`.

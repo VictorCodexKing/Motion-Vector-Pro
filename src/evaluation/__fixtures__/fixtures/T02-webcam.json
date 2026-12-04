@@ -1,0 +1,4 @@
+{"clipId":"T02-webcam","poseModel":{"mediapipe":"1.2.3","model":"pose_landmarker_full.task","sha256":"4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad"},"extractorVersion":1,"clip":{"file":"T02-webcam.mp4","size":1,"mtimeMs":0},"frames":[
+{"timestampMs":0,"aspectRatio":1.7778,"orientation":"landscape","landmarks":[]},
+{"timestampMs":33,"aspectRatio":1.7778,"orientation":"landscape","landmarks":[]}
+]}

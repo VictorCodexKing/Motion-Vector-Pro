@@ -4,5 +4,5 @@ const expoConfig = require('eslint-config-expo/flat');
 
 module.exports = defineConfig([
   expoConfig,
-  { ignores: ['.claude/*', 'evaluation/*', 'modules/mvp-pose/nitrogen/*', 'android/*', 'ios/*'] },
+  { ignores: ['.claude/*', '.venv/*','evaluation/*', 'modules/mvp-pose/nitrogen/*', 'android/*', 'ios/*'] },
 ]);

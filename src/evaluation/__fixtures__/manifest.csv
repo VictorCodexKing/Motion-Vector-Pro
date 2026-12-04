@@ -1,0 +1,6 @@
+clip_id,file,direction,height,distance,device,orientation,tilt_deg,ground_truth,partials,negative,lighting,clothing,speed,notes,person
+T01-phone,T01-phone.mp4,side-left,floor,near,phone,portrait,0,3,0,no,lamp,"dark, loose",mixed,"Three Reps, counted exactly",P1
+T02-webcam,T02-webcam.mp4,side-left,floor,near,webcam,landscape,0,0,0,yes,lamp,,,Negative Clip: plank hold,P1
+T03-phone,T03-phone.mp4,front,floor,far,phone,portrait,0,2,0,no,lamp,,,,P1
+T04-phone,T04-phone.mp4,side-right,raised,far,phone,,,,,no,,,,Not recorded yet,
+X01-phone,X01-phone.mp4,side-left,floor,near,phone,landscape,,5,0,no,lamp,,,Extra Clip,P1
