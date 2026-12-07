@@ -6,7 +6,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { PoseFrame } from '../pose/poseFrame';
-import type { CreateRepCounter } from '../repCounter/repCounter';
+import type { RepCounterSnapshot } from '../repCounter/repCounter';
+
+/** The scorer reads only the Rep total, so any counter that reports one will do. */
+export type CreateCounter = () => { push(frame: PoseFrame): Pick<RepCounterSnapshot, 'repTotal'> };
 
 export type PoseModelStamp = { mediapipe: string; model: string; sha256: string };
 
@@ -54,7 +57,7 @@ export type EvaluateInput = {
   manifestCsv: string;
   fixturesDir: string;
   poseModel: PoseModelStamp;
-  createRepCounter: CreateRepCounter;
+  createRepCounter: CreateCounter;
 };
 
 export function evaluate({ manifestCsv, fixturesDir, poseModel, createRepCounter }: EvaluateInput) {
@@ -85,7 +88,7 @@ function scoreClip(
   row: Record<string, string>,
   fixturesDir: string,
   poseModel: PoseModelStamp,
-  createRepCounter: CreateRepCounter,
+  createRepCounter: CreateCounter,
 ): ClipResult {
   const clipId = row.clip_id;
   const groundTruth = Number(row.ground_truth);

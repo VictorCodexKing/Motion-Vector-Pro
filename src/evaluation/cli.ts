@@ -3,7 +3,8 @@
 /// <reference types="node" />
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-import { createStubRepCounter } from '../repCounter/repCounter.ts';
+import { pushUp } from '../repCounter/pushUp.ts';
+import { createRepCounter } from '../repCounter/repCounter.ts';
 import { evaluate } from './evaluate.ts';
 
 try {
@@ -11,7 +12,7 @@ try {
     manifestCsv: readFileSync('evaluation/manifest.csv', 'utf8'),
     fixturesDir: 'evaluation/fixtures',
     poseModel: JSON.parse(readFileSync('evaluation/pose-model.json', 'utf8')),
-    createRepCounter: createStubRepCounter,
+    createRepCounter: () => createRepCounter(pushUp),
   });
   mkdirSync('evaluation/report', { recursive: true });
   writeFileSync('evaluation/report/report.md', markdown);

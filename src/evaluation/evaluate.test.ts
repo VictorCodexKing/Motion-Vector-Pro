@@ -4,8 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { PoseFrame } from '../pose/poseFrame';
-import { createStubRepCounter, type RepCounter } from '../repCounter/repCounter';
-import { evaluate } from './evaluate';
+import { evaluate, type CreateCounter } from './evaluate';
 
 const here = join(__dirname, '__fixtures__');
 const fixturesDir = join(here, 'fixtures');
@@ -18,7 +17,7 @@ const poseModel = {
 };
 
 /** Test counter: one Rep per Pose Frame, so each fixture's frame count is its counted Reps. */
-function createFrameCounter(): RepCounter {
+function createFrameCounter(): ReturnType<CreateCounter> {
   let repTotal = 0;
   return {
     push: (_frame: PoseFrame) => ({ repTotal: ++repTotal }),
@@ -113,12 +112,12 @@ test('a Camera Position with only Negative Clips has no error rate', () => {
   expect(position(report, 'side-left/floor/near')).toMatchObject({ errorRate: null, negativePhantoms: 2, status: 'fail' });
 });
 
-test('the stub counter fails the pass bar', () => {
+test('a counter that never counts fails the pass bar', () => {
   const { report, exitCode } = evaluate({
     manifestCsv: manifestWith('T03-phone'),
     fixturesDir,
     poseModel,
-    createRepCounter: createStubRepCounter,
+    createRepCounter: () => ({ push: () => ({ repTotal: 0 }) }),
   });
   expect(position(report, 'front/floor/far')).toMatchObject({ status: 'fail', exactShare: 0, errorRate: 1 });
   expect(exitCode).toBe(1);
