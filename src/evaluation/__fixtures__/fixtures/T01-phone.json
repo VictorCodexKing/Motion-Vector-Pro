@@ -1,0 +1,5 @@
+{"clipId":"T01-phone","poseModel":{"mediapipe":"1.2.3","model":"pose_landmarker_full.task","sha256":"4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad"},"extractorVersion":1,"clip":{"file":"T01-phone.mp4","size":1,"mtimeMs":0},"frames":[
+{"timestampMs":0,"aspectRatio":0.5625,"orientation":"portrait","landmarks":[]},
+{"timestampMs":33,"aspectRatio":0.5625,"orientation":"portrait","landmarks":[]},
+{"timestampMs":67,"aspectRatio":0.5625,"orientation":"portrait","landmarks":[]}
+]}

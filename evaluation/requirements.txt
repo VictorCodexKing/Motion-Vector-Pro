@@ -1,0 +1,6 @@
+# Extractor dependencies (Python 3.13). mediapipe uses the same release numbering on PyPI as
+# com.google.mediapipe:tasks-vision on Android (modules/mvp-pose/android/build.gradle) and SwiftPM on iOS:
+# 1.2.3 everywhere. Keep in step with evaluation/pose-model.json.
+mediapipe==1.2.3
+# Pinned because it decodes the Clips and applies their rotation metadata (CAP_PROP_ORIENTATION_AUTO).
+opencv-contrib-python==5.1.0.95
