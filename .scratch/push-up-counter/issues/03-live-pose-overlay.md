@@ -19,13 +19,22 @@ The spike ran MediaPipe synchronously in VIDEO mode, which was fast enough; the 
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Pose Frames leave the module in the shared shape from ticket 02, upright for every frame rotation (0, 90, 180, 270), for both 2D and world Landmarks
-- [ ] The skeleton lines up with the body on the S23+ in portrait, in landscape with auto-rotate on, and in landscape with auto-rotate off. The human confirms this on the phone
-- [ ] The skeleton follows the style above: white joint dots, thick orange lines, only the listed connections, and nothing drawn for Landmarks that aren't visible enough. The human confirms the look from a front and a side view
-- [ ] Only one person is tracked
-- [ ] The dev overlay shows ≥ 24 Pose Model fps on the S23+ with the Full model. It does not appear in release builds
-- [ ] If the GPU delegate is unavailable, the module falls back to CPU and reports which delegate is in use
-- [ ] Frames are processed in memory only, never written to disk
-- [ ] The iOS simulator build still succeeds with the Swift implementation
+- [x] Pose Frames leave the module in the shared shape from ticket 02, upright for every frame rotation (0, 90, 180, 270), for both 2D and world Landmarks
+- [x] The skeleton lines up with the body on the S23+ in portrait, in landscape with auto-rotate on, and in landscape with auto-rotate off. The human confirms this on the phone
+- [x] The skeleton follows the style above: white joint dots, thick orange lines, only the listed connections, and nothing drawn for Landmarks that aren't visible enough. The human confirms the look from a front and a side view
+- [x] Only one person is tracked
+- [x] The dev overlay shows ≥ 24 Pose Model fps on the S23+ with the Full model. It does not appear in release builds
+- [x] If the GPU delegate is unavailable, the module falls back to CPU and reports which delegate is in use
+- [x] Frames are processed in memory only, never written to disk
+- [x] The iOS simulator build still succeeds with the Swift implementation
+
+## Comments
+
+2026-12-07, results:
+
+- Android development build `730f4bcd` on the S23+: the human confirmed the skeleton style from a front and a side view, alignment in portrait and in landscape both ways with auto-rotate on and off, and alignment near the frame edges.
+- Dev overlay: 30.8 pose/s, frame age 112 ms, GPU delegate (DESIGN.md §3.3).
+- iOS simulator build `654277df` succeeded with the Swift Pose source.
+- Checked in code only, not on a device: the dev overlay sits behind `__DEV__` (a release build is checked in ticket 11), and the CPU fallback covers a failure when the landmarker is created, not one at the first `detect`.

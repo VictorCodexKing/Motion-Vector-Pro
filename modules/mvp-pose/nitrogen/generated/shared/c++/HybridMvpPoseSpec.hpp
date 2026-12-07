@@ -13,9 +13,15 @@
 #error NitroModules cannot be found! Are you sure you installed NitroModules properly?
 #endif
 
-
+// Forward declaration of `RawPose` to properly resolve imports.
+namespace margelo::nitro::mvppose { struct RawPose; }
+// Forward declaration of `HybridFrameSpec` to properly resolve imports.
+namespace margelo::nitro::camera { class HybridFrameSpec; }
 
 #include <string>
+#include "RawPose.hpp"
+#include <memory>
+#include <VisionCamera/HybridFrameSpec.hpp>
 
 namespace margelo::nitro::mvppose {
 
@@ -44,11 +50,13 @@ namespace margelo::nitro::mvppose {
 
     public:
       // Properties
-      
+      virtual std::string getDelegate() = 0;
 
     public:
       // Methods
-      virtual std::string mediaPipeCheck() = 0;
+      virtual void start() = 0;
+      virtual void stop() = 0;
+      virtual RawPose detect(const std::shared_ptr<margelo::nitro::camera::HybridFrameSpec>& frame) = 0;
 
     protected:
       // Hybrid Setup

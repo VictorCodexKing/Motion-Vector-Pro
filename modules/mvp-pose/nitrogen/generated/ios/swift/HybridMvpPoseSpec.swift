@@ -5,15 +5,18 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
+import VisionCamera
 import NitroModules
 
 /// See ``HybridMvpPoseSpec``
 public protocol HybridMvpPoseSpec_protocol: HybridObject {
   // Properties
-  
+  var delegate: String { get }
 
   // Methods
-  func mediaPipeCheck() throws -> String
+  func start() throws -> Void
+  func stop() throws -> Void
+  func detect(frame: (any HybridFrameSpec)) throws -> RawPose
 }
 
 public extension HybridMvpPoseSpec_protocol {

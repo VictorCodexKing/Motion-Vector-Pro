@@ -41,7 +41,8 @@
             "usePrecompiledModules": false
           }
         }
-      ]
+      ],
+      "./plugins/withPoseModel"
     ],
     "extra": {
       "eas": {

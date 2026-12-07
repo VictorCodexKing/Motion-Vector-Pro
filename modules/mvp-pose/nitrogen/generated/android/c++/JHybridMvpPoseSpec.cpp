@@ -7,9 +7,18 @@
 
 #include "JHybridMvpPoseSpec.hpp"
 
-
+// Forward declaration of `RawPose` to properly resolve imports.
+namespace margelo::nitro::mvppose { struct RawPose; }
+// Forward declaration of `HybridFrameSpec` to properly resolve imports.
+namespace margelo::nitro::camera { class HybridFrameSpec; }
 
 #include <string>
+#include "RawPose.hpp"
+#include "JRawPose.hpp"
+#include <vector>
+#include <memory>
+#include <VisionCamera/HybridFrameSpec.hpp>
+#include <VisionCamera/JHybridFrameSpec.hpp>
 
 namespace margelo::nitro::mvppose {
 
@@ -41,13 +50,25 @@ namespace margelo::nitro::mvppose {
   }
 
   // Properties
-  
-
-  // Methods
-  std::string JHybridMvpPoseSpec::mediaPipeCheck() {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JString>()>("mediaPipeCheck");
+  std::string JHybridMvpPoseSpec::getDelegate() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JString>()>("getDelegate");
     auto __result = method(_javaPart);
     return __result->toStdString();
+  }
+
+  // Methods
+  void JHybridMvpPoseSpec::start() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void()>("start");
+    method(_javaPart);
+  }
+  void JHybridMvpPoseSpec::stop() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void()>("stop");
+    method(_javaPart);
+  }
+  RawPose JHybridMvpPoseSpec::detect(const std::shared_ptr<margelo::nitro::camera::HybridFrameSpec>& frame) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JRawPose>(jni::alias_ref<margelo::nitro::camera::JHybridFrameSpec::JavaPart> /* frame */)>("detect");
+    auto __result = method(_javaPart, std::dynamic_pointer_cast<margelo::nitro::camera::JHybridFrameSpec>(frame)->getJavaPart());
+    return __result->toCpp();
   }
 
 } // namespace margelo::nitro::mvppose

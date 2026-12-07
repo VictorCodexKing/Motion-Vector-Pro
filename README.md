@@ -8,7 +8,7 @@ A mobile app for Android and iOS that watches you exercise through the phone cam
 
 ## Status
 
-**Building.** Decisions approved on 2026-12-01 ([PLAN.md](PLAN.md#decision-log)): React Native + Expo, MediaPipe Pose, Android first on a Samsung S23+ with iOS kept buildable. The push-up spec is approved (`.scratch/push-up-counter/spec.md`); the Android and iOS stack spikes passed, and the 11 build tickets are approved (`.scratch/push-up-counter/issues/`). Ticket 01 (walking skeleton) is done: the app installs on the S23+ and opens on the camera preview. Next: tickets 02 and 03.
+**Building.** Decisions approved on 2026-12-01 ([PLAN.md](PLAN.md#decision-log)): React Native + Expo, MediaPipe Pose, Android first on a Samsung S23+ with iOS kept buildable. The push-up spec is approved (`.scratch/push-up-counter/spec.md`); the Android and iOS stack spikes passed, and the 11 build tickets are approved (`.scratch/push-up-counter/issues/`). Tickets 01–03 are done: the app shows a live skeleton over your body on the S23+ (30.8 pose/s), and the evaluation harness scores recorded Clips. Next: ticket 04, the rep counter.
 
 ## How it works
 

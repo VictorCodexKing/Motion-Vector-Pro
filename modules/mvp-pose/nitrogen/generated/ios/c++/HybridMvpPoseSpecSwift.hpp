@@ -12,9 +12,16 @@
 // Forward declaration of `HybridMvpPoseSpec_cxx` to properly resolve imports.
 namespace MvpPose { class HybridMvpPoseSpec_cxx; }
 
-
+// Forward declaration of `RawPose` to properly resolve imports.
+namespace margelo::nitro::mvppose { struct RawPose; }
+// Forward declaration of `HybridFrameSpec` to properly resolve imports.
+namespace margelo::nitro::camera { class HybridFrameSpec; }
 
 #include <string>
+#include "RawPose.hpp"
+#include <vector>
+#include <memory>
+#include <VisionCamera/HybridFrameSpec.hpp>
 
 #include "MvpPose-Swift-Cxx-Umbrella.hpp"
 
@@ -62,12 +69,27 @@ namespace margelo::nitro::mvppose {
 
   public:
     // Properties
-    
+    inline std::string getDelegate() noexcept override {
+      auto __result = _swiftPart.getDelegate();
+      return __result;
+    }
 
   public:
     // Methods
-    inline std::string mediaPipeCheck() override {
-      auto __result = _swiftPart.mediaPipeCheck();
+    inline void start() override {
+      auto __result = _swiftPart.start();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline void stop() override {
+      auto __result = _swiftPart.stop();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline RawPose detect(const std::shared_ptr<margelo::nitro::camera::HybridFrameSpec>& frame) override {
+      auto __result = _swiftPart.detect(frame);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

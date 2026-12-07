@@ -51,7 +51,7 @@ Sources, versions and the full comparison are in [docs/research/pose-estimation-
 | **Pose Model** (D2) | MediaPipe Pose Landmarker, Full model; Lite on slow phones | The only option with the same 33 **Landmarks** on Android, iOS and Python. It also gives 3D world Landmarks and per-Landmark visibility, is Apache-2.0, and is actively released |
 | App framework (D1) | React Native with Expo, using a development build | One TypeScript codebase. From a Windows PC, the iOS app is built in the cloud once, and after that TypeScript changes reload live on the iPhone |
 | Camera | VisionCamera v5 frame output | A maintained, native-speed camera pipeline |
-| Pose source | A small Kotlin + Swift module of our own that wraps MediaPipe in LIVE_STREAM mode | No maintained VisionCamera v5 MediaPipe plugin exists. A small module we own removes that dependency risk and lets Android use the GPU (measured in the spike, §3.1) |
+| Pose source | A small Kotlin + Swift module of our own that wraps MediaPipe in VIDEO mode, run synchronously on the camera's frame thread (§3.3) | No maintained VisionCamera v5 MediaPipe plugin exists. A small module we own removes that dependency risk and lets Android use the GPU (measured in the spike, §3.1) |
 | Rep counter, UI, storage | TypeScript, tested with Jest (the Expo default) | One language for the app, the rep counter and its tests |
 | Offline evaluation | Python `mediapipe` in VIDEO mode (frames decoded with OpenCV) writes landmark fixtures, which are scored by the TypeScript rep counter | Uses the same `.task` model files as the phones |
 | iOS builds (D3) | EAS Build (Expo's cloud build), simulator build for now | No Mac needed. A simulator build proves iOS still compiles without an Apple account. Device builds need an iPhone and a paid Apple Developer account later |
@@ -82,7 +82,7 @@ A throwaway Expo development build on the S23+: VisionCamera 5.2.5 frame output,
 
 - **Landmarks come back in the camera sensor's raw orientation.** This is true even when the frame rotation is passed to MediaPipe (`ImageProcessingOptions.setRotationDegrees`), for both 2D and 3D world **Landmarks**. The Pose source rotates them upright by the frame rotation before emitting **Pose Frames**, which matches the offline pipeline that runs on upright video. At 270°, 2D (x, y) → (y, 1 − x), and world (x, y) → (y, −x) with z unchanged. Drawing over the front-camera preview then mirrors x.
 - **Orientation source.** VisionCamera's frame orientation follows the phone's physical tilt by default, but the screen only turns when auto-rotate is on. With auto-rotate off and the phone on its side, the two disagree. The spike set `orientationSource="interface"`, so frames follow the screen and the overlay always lines up. For counting, "down" must come from gravity (H3). The real app either locks its screen orientation, or uses the accelerometer to rotate **Pose Frames** to gravity-upright. This is decided in the tickets.
-- **Not proven yet:** LIVE_STREAM mode. The spike used synchronous VIDEO mode, which was already fast enough.
+- **Not proven yet:** LIVE_STREAM mode. The spike used synchronous VIDEO mode, which was already fast enough. Ticket 03 kept VIDEO mode (§3.3).
 
 ### 3.2 iOS build spike results (2026-12-03, EAS simulator builds)
 
@@ -103,6 +103,33 @@ What the chosen route needs:
 - **MediaPipe's CPU/GPU enum doesn't compile by Swift case name.** Its raw values changed in 1.2.3 (`Default` = 0, CPU = 1, GPU = 2; 1.0.x had CPU = 0, GPU = 1).
 
 Still to check on a real iPhone (the "iOS on device" phase): pose results and speed, whether Landmarks also come back in the sensor's raw orientation as on Android, and whether dynamic frameworks behave on a device build.
+
+### 3.3 Pose source: VIDEO mode, not LIVE_STREAM (ticket 03)
+
+**Choice: VIDEO mode, called synchronously on VisionCamera's frame thread.** The spec named LIVE_STREAM. VIDEO wins for these reasons:
+
+- **Proven fast enough.** The spike reached 30.9 pose/s with VIDEO mode, which is the camera's own cap (§3.1).
+- **Back-pressure comes free.** VisionCamera drops frames while the frame worklet is busy, so a slow phone runs the Pose Model at its own speed instead of queueing frames.
+- **Simpler threading.** The result comes back in the same call, for the frame that produced it. LIVE_STREAM delivers results on a MediaPipe callback thread, which adds threading and a frame-to-result matching step.
+- **Matches the offline extractor.** The Python extractor runs VIDEO mode too, so device and offline use the same tracking mode (§5.4).
+
+**How the module works:**
+
+- **Rotation in one place.** The module returns Landmarks in the sensor's raw orientation, together with the clockwise rotation that makes the frame upright:
+  - Android: CameraX `rotationDegrees`;
+  - iOS: the frame orientation, read as a UIImage orientation.
+
+  `src/pose/toPoseFrame.ts` rotates the 2D and world Landmarks upright for 0, 90, 180 and 270 degrees, and is unit tested. Pose Frames are never mirrored; the overlay mirrors the front preview.
+- **One person.** `numPoses = 1`.
+- **GPU first.** If creating the GPU landmarker fails, the module uses the CPU delegate and reports `CPU (GPU failed: …)`. The dev overlay shows which delegate is in use.
+- **Memory only.** Frames are converted in memory and are never written to disk.
+- **The Full model is bundled once,** from `assets/models/`, shared with the extractor. Android adds that folder as an asset directory in the module's `build.gradle`. CocoaPods can't take files from outside the pod, so on iOS `plugins/withPoseModel.js` copies the model into the app bundle at prebuild.
+
+| Measure on the S23+ (Full model, front camera, 640×480) | Result | Bar |
+|---|---|---|
+| Pose Model fps (dev overlay) | 30.8 pose/s (2026-12-07) | ≥ 24 |
+| Frame age when the result is ready (dev overlay) | 112 ms | count ≤ 200 ms after TOP |
+| Delegate in use | GPU | GPU, with CPU as the fallback |
 
 ## 4. Push-up recognition
 

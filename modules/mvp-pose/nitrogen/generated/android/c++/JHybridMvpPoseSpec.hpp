@@ -50,11 +50,13 @@ namespace margelo::nitro::mvppose {
 
   public:
     // Properties
-    
+    std::string getDelegate() override;
 
   public:
     // Methods
-    std::string mediaPipeCheck() override;
+    void start() override;
+    void stop() override;
+    RawPose detect(const std::shared_ptr<margelo::nitro::camera::HybridFrameSpec>& frame) override;
 
   private:
     jni::global_ref<JHybridMvpPoseSpec::JavaPart> _javaPart;

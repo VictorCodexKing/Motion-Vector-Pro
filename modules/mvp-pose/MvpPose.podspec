@@ -29,6 +29,9 @@ Pod::Spec.new do |s|
   s.user_target_xcconfig = (s.attributes_hash['user_target_xcconfig'] || {}).merge('EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'x86_64')
   # With dynamic frameworks this pod links on its own, so it must skip x86_64 too
   s.pod_target_xcconfig = (s.attributes_hash['pod_target_xcconfig'] || {}).merge('EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'x86_64')
+  # VisionCamera frames (HybridFrameSpec); both as in the iOS build spike
+  s.dependency 'VisionCamera'
+  s.dependency 'NitroImage'
   s.dependency 'React-jsi'
   s.dependency 'React-callinvoker'
   install_modules_dependencies(s)

@@ -14,7 +14,10 @@ namespace margelo::nitro::mvppose {
     HybridObject::loadHybridMethods();
     // load custom methods/properties
     registerHybrids(this, [](Prototype& prototype) {
-      prototype.registerHybridMethod("mediaPipeCheck", &HybridMvpPoseSpec::mediaPipeCheck);
+      prototype.registerHybridGetter("delegate", &HybridMvpPoseSpec::getDelegate);
+      prototype.registerHybridMethod("start", &HybridMvpPoseSpec::start);
+      prototype.registerHybridMethod("stop", &HybridMvpPoseSpec::stop);
+      prototype.registerHybridMethod("detect", &HybridMvpPoseSpec::detect);
     });
   }
 

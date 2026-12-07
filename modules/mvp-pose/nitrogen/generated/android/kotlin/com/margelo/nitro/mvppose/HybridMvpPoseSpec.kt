@@ -11,6 +11,7 @@ import androidx.annotation.Keep
 import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
+import com.margelo.nitro.camera.HybridFrameSpec
 import com.margelo.nitro.core.HybridObject
 
 /**
@@ -26,12 +27,22 @@ import com.margelo.nitro.core.HybridObject
 )
 abstract class HybridMvpPoseSpec: HybridObject() {
   // Properties
-  
+  @get:DoNotStrip
+  @get:Keep
+  abstract val delegate: String
 
   // Methods
   @DoNotStrip
   @Keep
-  abstract fun mediaPipeCheck(): String
+  abstract fun start(): Unit
+  
+  @DoNotStrip
+  @Keep
+  abstract fun stop(): Unit
+  
+  @DoNotStrip
+  @Keep
+  abstract fun detect(frame: com.margelo.nitro.camera.HybridFrameSpec): RawPose
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

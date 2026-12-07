@@ -2,12 +2,13 @@
   "name": "mvp-pose",
   "version": "0.0.1",
   "private": true,
-  "description": "MediaPipe Pose Landmarker as a Nitro module (stub until ticket 03).",
+  "description": "The live-camera Pose source: MediaPipe Pose Landmarker on VisionCamera v5 frames, as a Nitro module.",
   "main": "src/index",
   "react-native": "src/index",
   "source": "src/index",
   "peerDependencies": {
     "react-native": "*",
-    "react-native-nitro-modules": "*"
+    "react-native-nitro-modules": "*",
+    "react-native-vision-camera": "*"
   }
 }

@@ -8,19 +8,27 @@
 #pragma once
 
 // Forward declarations of C++ defined types
+// Forward declaration of `HybridFrameSpec` to properly resolve imports.
+namespace margelo::nitro::camera { class HybridFrameSpec; }
 // Forward declaration of `HybridMvpPoseSpec` to properly resolve imports.
 namespace margelo::nitro::mvppose { class HybridMvpPoseSpec; }
+// Forward declaration of `RawPose` to properly resolve imports.
+namespace margelo::nitro::mvppose { struct RawPose; }
 
 // Forward declarations of Swift defined types
+// Forward declaration of `HybridFrameSpec_cxx` to properly resolve imports.
+namespace VisionCamera { class HybridFrameSpec_cxx; }
 // Forward declaration of `HybridMvpPoseSpec_cxx` to properly resolve imports.
 namespace MvpPose { class HybridMvpPoseSpec_cxx; }
 
 // Include C++ defined types
 #include "HybridMvpPoseSpec.hpp"
+#include "RawPose.hpp"
 #include <NitroModules/Result.hpp>
+#include <VisionCamera/HybridFrameSpec.hpp>
 #include <exception>
 #include <memory>
-#include <string>
+#include <vector>
 
 /**
  * Contains specialized versions of C++ templated types so they can be accessed from Swift,
@@ -28,6 +36,29 @@ namespace MvpPose { class HybridMvpPoseSpec_cxx; }
  */
 namespace margelo::nitro::mvppose::bridge::swift {
 
+  // pragma MARK: std::vector<double>
+  /**
+   * Specialized version of `std::vector<double>`.
+   */
+  using std__vector_double_ = std::vector<double>;
+  inline std::vector<double> create_std__vector_double_(size_t size) noexcept {
+    std::vector<double> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::shared_ptr<margelo::nitro::camera::HybridFrameSpec>
+  /**
+   * Specialized version of `std::shared_ptr<margelo::nitro::camera::HybridFrameSpec>`.
+   */
+  using std__shared_ptr_margelo__nitro__camera__HybridFrameSpec_ = std::shared_ptr<margelo::nitro::camera::HybridFrameSpec>;
+  std::shared_ptr<margelo::nitro::camera::HybridFrameSpec> create_std__shared_ptr_margelo__nitro__camera__HybridFrameSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__camera__HybridFrameSpec_(std__shared_ptr_margelo__nitro__camera__HybridFrameSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<margelo::nitro::camera::HybridFrameSpec>
+  using std__weak_ptr_margelo__nitro__camera__HybridFrameSpec_ = std::weak_ptr<margelo::nitro::camera::HybridFrameSpec>;
+  inline std__weak_ptr_margelo__nitro__camera__HybridFrameSpec_ weakify_std__shared_ptr_margelo__nitro__camera__HybridFrameSpec_(const std::shared_ptr<margelo::nitro::camera::HybridFrameSpec>& strong) noexcept { return strong; }
+  
   // pragma MARK: std::shared_ptr<HybridMvpPoseSpec>
   /**
    * Specialized version of `std::shared_ptr<HybridMvpPoseSpec>`.
@@ -40,13 +71,22 @@ namespace margelo::nitro::mvppose::bridge::swift {
   using std__weak_ptr_HybridMvpPoseSpec_ = std::weak_ptr<HybridMvpPoseSpec>;
   inline std__weak_ptr_HybridMvpPoseSpec_ weakify_std__shared_ptr_HybridMvpPoseSpec_(const std::shared_ptr<HybridMvpPoseSpec>& strong) noexcept { return strong; }
   
-  // pragma MARK: Result<std::string>
-  using Result_std__string_ = Result<std::string>;
-  inline Result_std__string_ create_Result_std__string_(const std::string& value) noexcept {
-    return Result<std::string>::withValue(value);
+  // pragma MARK: Result<void>
+  using Result_void_ = Result<void>;
+  inline Result_void_ create_Result_void_() noexcept {
+    return Result<void>::withValue();
   }
-  inline Result_std__string_ create_Result_std__string_(const std::exception_ptr& error) noexcept {
-    return Result<std::string>::withError(error);
+  inline Result_void_ create_Result_void_(const std::exception_ptr& error) noexcept {
+    return Result<void>::withError(error);
+  }
+  
+  // pragma MARK: Result<RawPose>
+  using Result_RawPose_ = Result<RawPose>;
+  inline Result_RawPose_ create_Result_RawPose_(const RawPose& value) noexcept {
+    return Result<RawPose>::withValue(value);
+  }
+  inline Result_RawPose_ create_Result_RawPose_(const std::exception_ptr& error) noexcept {
+    return Result<RawPose>::withError(error);
   }
 
 } // namespace margelo::nitro::mvppose::bridge::swift

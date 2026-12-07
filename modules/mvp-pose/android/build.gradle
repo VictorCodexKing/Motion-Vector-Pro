@@ -49,6 +49,12 @@ android {
     cmake { path "CMakeLists.txt" }
   }
 
+  // The Pose Model lives once in the repo's assets/models/, shared with the Python extractor.
+  // rootDir is the app's generated android/ folder, so this holds however the module is linked.
+  sourceSets {
+    main { assets.srcDir("$rootDir/../assets/models") }
+  }
+
   packagingOptions {
     excludes = [
       "META-INF", "META-INF/**",
@@ -78,7 +84,10 @@ repositories { mavenCentral(); google() }
 
 dependencies {
   implementation "com.facebook.react:react-native:+"
+  // Same CameraX as VisionCamera 5.2.5 (for ImageProxy)
+  implementation "androidx.camera:camera-core:1.7.0-rc02"
   // Pinned to match the Python evaluation pin (ADR 0002)
   implementation "com.google.mediapipe:tasks-vision:1.2.3"
   implementation project(":react-native-nitro-modules")
+  implementation project(":react-native-vision-camera")
 }

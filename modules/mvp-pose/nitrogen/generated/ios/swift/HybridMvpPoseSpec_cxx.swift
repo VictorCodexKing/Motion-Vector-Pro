@@ -6,6 +6,7 @@
 ///
 
 import NitroModules
+import VisionCamera
 
 /**
  * A class implementation that bridges HybridMvpPoseSpec over to C++.
@@ -121,18 +122,49 @@ open class HybridMvpPoseSpec_cxx {
   }
 
   // Properties
-  
+  public final var delegate: std.string {
+    @inline(__always)
+    get {
+      return std.string(self.__implementation.delegate)
+    }
+  }
 
   // Methods
   @inline(__always)
-  public final func mediaPipeCheck() -> bridge.Result_std__string_ {
+  public final func start() -> bridge.Result_void_ {
     do {
-      let __result = try self.__implementation.mediaPipeCheck()
-      let __resultCpp = std.string(__result)
-      return bridge.create_Result_std__string_(__resultCpp)
+      try self.__implementation.start()
+      return bridge.create_Result_void_()
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__string_(__exceptionPtr)
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func stop() -> bridge.Result_void_ {
+    do {
+      try self.__implementation.stop()
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func detect(frame: bridge.std__shared_ptr_margelo__nitro__camera__HybridFrameSpec_) -> bridge.Result_RawPose_ {
+    do {
+      let __result = try self.__implementation.detect(frame: { () -> any HybridFrameSpec in
+        let __unsafePointer = bridge.get_std__shared_ptr_margelo__nitro__camera__HybridFrameSpec_(frame)
+        let __instance = HybridFrameSpec_cxx.fromUnsafe(__unsafePointer)
+        return __instance.getHybridFrameSpec()
+      }())
+      let __resultCpp = __result
+      return bridge.create_Result_RawPose_(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_RawPose_(__exceptionPtr)
     }
   }
 }

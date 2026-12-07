@@ -8,15 +8,22 @@
 #pragma once
 
 // Forward declarations of C++ defined types
+// Forward declaration of `HybridFrameSpec` to properly resolve imports.
+namespace margelo::nitro::camera { class HybridFrameSpec; }
 // Forward declaration of `HybridMvpPoseSpec` to properly resolve imports.
 namespace margelo::nitro::mvppose { class HybridMvpPoseSpec; }
+// Forward declaration of `RawPose` to properly resolve imports.
+namespace margelo::nitro::mvppose { struct RawPose; }
 
 // Include C++ defined types
 #include "HybridMvpPoseSpec.hpp"
+#include "RawPose.hpp"
 #include <NitroModules/Result.hpp>
+#include <VisionCamera/HybridFrameSpec.hpp>
 #include <exception>
 #include <memory>
 #include <string>
+#include <vector>
 
 // C++ helpers for Swift
 #include "MvpPose-Swift-Cxx-Bridge.hpp"
@@ -28,6 +35,8 @@ namespace margelo::nitro::mvppose { class HybridMvpPoseSpec; }
 #include <NitroModules/DateToChronoDate.hpp>
 
 // Forward declarations of Swift defined types
+// Forward declaration of `HybridFrameSpec_cxx` to properly resolve imports.
+namespace VisionCamera { class HybridFrameSpec_cxx; }
 // Forward declaration of `HybridMvpPoseSpec_cxx` to properly resolve imports.
 namespace MvpPose { class HybridMvpPoseSpec_cxx; }
 
